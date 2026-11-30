@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\NexenoTheme\Command;
 
-use OCA\NexenoTheme\Service\CoreTheming;
+use OCA\NexenoTheme\Migration\RestoreOldBackups;
 use OCA\NexenoTheme\ThemeConfig;
 use OCP\Config\IUserConfig;
 use OCP\IAppConfig;
@@ -39,7 +39,7 @@ class PurgeSettings extends Command {
 	public function __construct(
 		private IUserConfig $userConfig,
 		private IAppConfig $appConfig,
-		private CoreTheming $coreTheming,
+		private RestoreOldBackups $backups,
 	) {
 		parent::__construct();
 	}
@@ -59,7 +59,7 @@ class PurgeSettings extends Command {
 
 		// Older versions kept a backup of the user's own Nextcloud background and colours; give those back
 		// first, otherwise they are erased with the rest.
-		$restored = $this->coreTheming->restoreAllBackups();
+		$restored = $this->backups->restoreAll();
 
 		$this->userConfig->deleteApp(ThemeConfig::APP_ID);
 		foreach (self::APP_KEYS as $key) {

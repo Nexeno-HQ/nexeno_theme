@@ -6,6 +6,14 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.2.1 - 2026-11-30
+
+### Fixed
+- Updating to 1.2.0 from the Apps page could stop with "Call to undefined method
+  `CoreTheming::restoreAllBackups()`" and leave Nextcloud in maintenance mode. The step that gives back the
+  appearance backups of older versions now works the same from the Apps page and with `occ upgrade`. If an
+  update already stopped this way, run `occ upgrade` once to finish it.
+
 ## 1.2.0 - 2026-11-27
 
 ### Added

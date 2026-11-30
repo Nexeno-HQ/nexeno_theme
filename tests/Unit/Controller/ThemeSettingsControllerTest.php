@@ -102,8 +102,6 @@ final class ThemeSettingsControllerTest extends TestCase {
 	public function testSavesVariantAndRemembersIt(string $variant): void {
 		$saved = [];
 		$coreTheming = $this->createMock(CoreTheming::class);
-		// Old backups are given back once by the RestoreOldBackups repair step, not on each save.
-		$coreTheming->expects(self::never())->method('restoreBackup');
 		$coreTheming->expects(self::once())->method('bodyThemes')->with('alice', $variant)->willReturn([$variant]);
 		$coreTheming->expects(self::once())->method('enabledThemes')->with('alice')->willReturn(['default', 'opendyslexic']);
 

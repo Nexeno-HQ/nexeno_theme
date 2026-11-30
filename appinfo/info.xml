@@ -85,7 +85,7 @@ Le thème fonctionne entièrement dans votre Nextcloud et ne charge rien depuis 
 - Nextcloud 32, 33, 34 ou 35. Nextcloud 36 est pris en charge en préversion.
 - Aucune tâche d'arrière-plan, aucun serveur de messagerie ni aucune application supplémentaire n'est nécessaire.
     ]]></description>
-    <version>1.2.0</version>
+    <version>1.2.1</version>
     <licence>AGPL-3.0-or-later</licence>
     <author mail="support@nexeno.io" homepage="https://nexeno.io/">Nexeno</author>
     <namespace>NexenoTheme</namespace>

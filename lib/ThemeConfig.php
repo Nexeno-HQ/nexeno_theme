@@ -32,11 +32,6 @@ class ThemeConfig {
 
 	public const CONFIG_KEY_VARIANT = 'variant';
 	public const CONFIG_KEY_LAST_VARIANT = 'last_variant';
-	public const CONFIG_KEY_BG_BACKED_UP = 'bg_backed_up';
-	public const CONFIG_KEY_BG_BACKUP_IMAGE = 'bg_backup_image';
-	public const CONFIG_KEY_BG_BACKUP_COLOR = 'bg_backup_color';
-	public const CONFIG_KEY_BG_BACKUP_PRIMARY = 'bg_backup_primary';
-	public const CONFIG_KEY_BG_BACKUP_THEMES = 'bg_backup_themes';
 
 	/**
 	 * Site-wide switch (app config, "yes" or "no") for the Nexeno look on the login page. The login page

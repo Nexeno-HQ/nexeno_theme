@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace OCA\NexenoTheme\Tests\Unit\Command;
 
 use OCA\NexenoTheme\Command\PurgeSettings;
-use OCA\NexenoTheme\Service\CoreTheming;
+use OCA\NexenoTheme\Migration\RestoreOldBackups;
 use OCA\NexenoTheme\ThemeConfig;
 use OCP\Config\IUserConfig;
 use OCP\IAppConfig;
@@ -24,10 +24,10 @@ final class PurgeSettingsTest extends TestCase {
 		$userConfig->expects(self::never())->method('deleteApp');
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->expects(self::never())->method('deleteKey');
-		$coreTheming = $this->createMock(CoreTheming::class);
-		$coreTheming->expects(self::never())->method('restoreAllBackups');
+		$backups = $this->createMock(RestoreOldBackups::class);
+		$backups->expects(self::never())->method('restoreAll');
 
-		$tester = new CommandTester(new PurgeSettings($userConfig, $appConfig, $coreTheming));
+		$tester = new CommandTester(new PurgeSettings($userConfig, $appConfig, $backups));
 
 		self::assertSame(Command::FAILURE, $tester->execute([]));
 		self::assertStringContainsString('--force', $tester->getDisplay());
@@ -40,8 +40,8 @@ final class PurgeSettingsTest extends TestCase {
 			->willReturnCallback(function () use (&$calls): void {
 				$calls[] = 'erase user settings';
 			});
-		$coreTheming = $this->createMock(CoreTheming::class);
-		$coreTheming->expects(self::once())->method('restoreAllBackups')->willReturnCallback(function () use (&$calls): int {
+		$backups = $this->createMock(RestoreOldBackups::class);
+		$backups->expects(self::once())->method('restoreAll')->willReturnCallback(function () use (&$calls): int {
 			$calls[] = 'restore backups';
 			return 2;
 		});
@@ -51,7 +51,7 @@ final class PurgeSettingsTest extends TestCase {
 			$deletedKeys[] = $app . '/' . $key;
 		});
 
-		$tester = new CommandTester(new PurgeSettings($userConfig, $appConfig, $coreTheming));
+		$tester = new CommandTester(new PurgeSettings($userConfig, $appConfig, $backups));
 
 		self::assertSame(Command::SUCCESS, $tester->execute(['--force' => true]));
 		// Backups go back before the settings holding them are erased.

@@ -74,46 +74,4 @@ class CoreTheming {
 
 		return array_values(array_merge([$base], array_intersect($themes, self::KEEP_THEMES)));
 	}
-
-	/**
-	 * Gives back the backups older versions kept, for every user who still has one.
-	 *
-	 * @return int How many users got their appearance back.
-	 */
-	public function restoreAllBackups(): int {
-		$userIds = array_keys($this->userConfig->getValuesByUsers(ThemeConfig::APP_ID, ThemeConfig::CONFIG_KEY_BG_BACKED_UP));
-		foreach ($userIds as $userId) {
-			// PHP turns numeric user ids used as array keys into ints.
-			$this->restoreBackup((string)$userId);
-		}
-		return count($userIds);
-	}
-
-	/**
-	 * Undo the theming values older versions of the theme wrote for the user.
-	 */
-	public function restoreBackup(string $userId): void {
-		if (!$this->userConfig->getValueBool($userId, ThemeConfig::APP_ID, ThemeConfig::CONFIG_KEY_BG_BACKED_UP, false)) {
-			return;
-		}
-
-		foreach ([
-			ThemeConfig::CONFIG_KEY_BG_BACKUP_IMAGE => 'background_image',
-			ThemeConfig::CONFIG_KEY_BG_BACKUP_COLOR => 'background_color',
-			ThemeConfig::CONFIG_KEY_BG_BACKUP_PRIMARY => 'primary_color',
-			ThemeConfig::CONFIG_KEY_BG_BACKUP_THEMES => 'enabled-themes',
-		] as $backupKey => $themingKey) {
-			$value = $this->userConfig->getValueString($userId, ThemeConfig::APP_ID, $backupKey, '');
-			if ($value === '') {
-				$this->config->deleteUserValue($userId, ThemeConfig::THEMING_APP_ID, $themingKey);
-			} else {
-				$this->config->setUserValue($userId, ThemeConfig::THEMING_APP_ID, $themingKey, $value);
-			}
-			$this->userConfig->deleteUserConfig($userId, ThemeConfig::APP_ID, $backupKey);
-		}
-		$this->userConfig->deleteUserConfig($userId, ThemeConfig::APP_ID, ThemeConfig::CONFIG_KEY_BG_BACKED_UP);
-
-		$version = (int)$this->config->getUserValue($userId, ThemeConfig::THEMING_APP_ID, 'userCacheBuster', '0');
-		$this->config->setUserValue($userId, ThemeConfig::THEMING_APP_ID, 'userCacheBuster', (string)($version + 1));
-	}
 }
