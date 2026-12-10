@@ -6,6 +6,17 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.3.1 - 2026-12-10
+
+### Fixed
+- Markdown files with lists, such as "Templates credits.md", no longer freeze the browser ("Page unresponsive")
+  when opened or edited. ([#2](https://github.com/Nexeno-HQ/nexeno_theme/issues/2))
+- Markdown table headers no longer fill the whole screen height, on desktop and mobile.
+  ([#2](https://github.com/Nexeno-HQ/nexeno_theme/issues/2))
+- The buttons beside a markdown table (row menu, add column) are no longer cut off or out of place.
+  ([#2](https://github.com/Nexeno-HQ/nexeno_theme/issues/2))
+- Documents opened in the viewer start a little below the toolbar, and no longer show a blue box while editing.
+
 ## 1.3.0 - 2026-12-10
 
 ### Changed

@@ -38,6 +38,51 @@
 	}
 }
 
+// Text's "Add row below" and "Add column after" controls beside an editable table.
+@mixin text-table {
+	[data-text-el='table-view'].table-wrapper.editable {
+		.table-add-row.button-vue,
+		.table-add-column.button-vue {
+			min-height: 0;
+			padding: 0;
+			border: 1px dashed $theme-divider;
+			border-radius: $rounded-6;
+			background-color: transparent;
+			color: $colour-forground-1;
+			opacity: 1;
+			transition: all ease-in-out 200ms;
+			.material-design-icon svg {
+				width: 16px;
+				height: 16px;
+			}
+			&:hover,
+			&:focus-visible {
+				border-color: $colour-blue-600;
+				background-color: $colour-primary-50;
+				color: $colour-blue-600;
+			}
+		}
+		// Row "⋯" menus and the table settings menu share one right edge, 2px inside the row-actions column.
+		td.row-actions {
+			text-align: end;
+		}
+		.table-settings {
+			right: calc(var(--clickable-area-small) + 6px);
+		}
+		// Shorter and lower than Text's default so a gap opens under the last row.
+		.table-add-row.button-vue {
+			height: 24px;
+			bottom: 6px;
+		}
+		.table-add-column.button-vue {
+			width: 28px;
+			min-width: 28px;
+			height: auto;
+			margin-inline-start: 4px;
+		}
+	}
+}
+
 @mixin text-menubar {
 	.text-menubar {
 		border-bottom: 1px solid $theme-divider;

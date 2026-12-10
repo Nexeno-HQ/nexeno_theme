@@ -195,7 +195,8 @@
 		}
 
 		button,
-		a {
+		a,
+		.action-radio {
 			align-items: center;
 			.action-button__icon{
 				background-size: 16px;
@@ -204,6 +205,14 @@
 				background-position: center;
 				filter: $filter-forground;
 			}
+			.action-radio__icon{
+				height: auto;
+				width: auto;
+			}
+		}
+
+		.app-navigation-caption{
+			margin-bottom: 4px;
 		}
 
 		span {
@@ -373,8 +382,9 @@
 
 	.modal-container {
 		// Every button in a modal is 34px; per-modal rules vary their padding, so height wins here
-		// and padding-block is dropped so the label stays centred. Input trailing buttons keep their own size.
-		.button-vue:not(.input-field__trailing-button) {
+		// and padding-block is dropped so the label stays centred. Input trailing buttons keep their own size,
+		// and so do Text's buttons in the editor: its add-column button stretches the table's height (issue #2).
+		.button-vue:not(.input-field__trailing-button, .ProseMirror *) {
 			--button-size: 34px;
 			height: 34px !important;
 			min-height: 34px !important;

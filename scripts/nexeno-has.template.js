@@ -32,7 +32,11 @@
 		const name = conditions[index][0]
 		let found
 		try {
-			found = new Set(document.querySelectorAll(conditions[index][1]))
+			// Never inside an editor (Text's ProseMirror): it redraws any node given an attribute it did not set,
+			// so marking its <ul> looped forever and froze the page (issue #2).
+			found = new Set(Array.prototype.filter.call(document.querySelectorAll(conditions[index][1]), function(element) {
+				return !element.closest('[contenteditable]')
+			}))
 		} catch {
 			// A selector this browser does not know: its rules cannot match here either.
 			return

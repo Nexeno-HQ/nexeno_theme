@@ -332,7 +332,8 @@
                 }
             }
         }
-        .table-wrapper{
+        // Text's tables (Readme in Files) share this class; padding here misplaced their hover buttons (issue #2).
+        .table-wrapper:not(.ProseMirror *){
             padding: 16px;
             table{
                 width: 100%;

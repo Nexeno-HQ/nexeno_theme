@@ -133,7 +133,8 @@
 			border: 0 !important;
 		}
 	}
-	.content {
+	// Text (Files viewer, Collectives) uses .content on table cells; a full-height cell broke tables (issue #2).
+	.content:not(.ProseMirror *) {
 		margin-inline: 0;
 		border-radius: 0;
 		width: 100%;
@@ -143,6 +144,11 @@
 		min-height: calc(100dvh - var(--header-height));
 	}
 	
+	// Room between Text's toolbar and the first line of a document opened in the viewer.
+	.modal-container .ProseMirror {
+		padding-top: 16px;
+	}
+
 	.app-mail{
 		.setup__form-content{
 			padding-inline: 16px;
@@ -245,6 +251,7 @@
 	@include notes.notes-main;
 	@include notes.notes-dialogs;
 	@include text.text-menubar;
+	@include text.text-table;
 	@include talk.talk-settings;
 	@include talk.talk-main;
 	@include tasks.tasks-main;
@@ -325,7 +332,8 @@
 // --color-primary-element is Nextcloud's variable: the Nexeno blue, or the user's or organisation's own colour, which
 // PrimaryColour already makes readable on each variant's background.
 @layer nexeno-focus {
-	:root[data-nexeno] :focus-visible,
+	// Not Text's writing area: an editable area always matches :focus-visible, and its caret already shows focus.
+	:root[data-nexeno] :focus-visible:not(.ProseMirror),
 	// The checkbox input is visually hidden, so its ring goes on the visible box next to it.
 	:root[data-nexeno] .checkbox-radio-switch__input:focus-visible + .checkbox-radio-switch__content {
 		outline: 2px solid var(--color-primary-element) !important;
