@@ -6,7 +6,7 @@
 
 All notable changes to this project are documented in this file.
 
-## 1.3.0 - 2026-12-09
+## 1.3.0 - 2026-12-10
 
 ### Changed
 - The header is 52px tall with Nexeno Light and Dark on every supported Nextcloud version (Nextcloud's own header
