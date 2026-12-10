@@ -101,6 +101,23 @@ sudo -u www-data php occ app:remove nexeno_theme
 | **🧭 Nextcloud lui-même** | Navigation, menus de l'en-tête, recherche, boîtes de dialogue, barres latérales, page de connexion, magasin d'applications, paramètres personnels et d'administration |
 | **🧩 Applications Nexeno** | Des applications comme Nexeno Project gardent leur propre design. Le thème les laisse inchangées. |
 
+## Vitesse : 1.3.0 comparée à 1.2.1
+
+Temps que le navigateur passe à appliquer les styles de chaque page pendant son chargement (plus bas, c'est mieux).
+Mesuré sur Nextcloud 35.0.3 dans Chrome, processeur ralenti 4×, médiane de 5 essais.
+
+| Module | Nexeno Theme 1.2.1 | Nexeno Theme 1.3.0 |
+|---|---:|---:|
+| Tableau de bord | 195 ms | 170 ms |
+| Fichiers | 2 204 ms | 1 201 ms |
+| Talk | 519 ms | 313 ms |
+| Agenda | 573 ms | 177 ms |
+| Deck | 369 ms | 236 ms |
+| Contacts | 171 ms | 156 ms |
+| Paramètres personnels | 511 ms | 309 ms |
+| Administration › Partage | 176 ms | 172 ms |
+| **Les 8 pages** | **4 718 ms** | **2 734 ms** |
+
 ## Captures d'écran
 
 ![Fichiers : un explorateur de fichiers affiné, avec des icônes, des dossiers et des aperçus plus nets](https://nexeno.io/assets/nexeno_theme/02-files.png)

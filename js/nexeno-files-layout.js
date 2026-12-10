@@ -141,41 +141,87 @@
 		}
 	}
 
-	let scheduled = false
-	const defer = window.requestAnimationFrame
-		? function(cb) { window.requestAnimationFrame(cb) }
-		: function(cb) { window.setTimeout(cb, 0) }
-
+	// The measured elements. A change to them, or to an element around them, can change the metrics; a
+	// change inside a row cannot. Measuring forces a layout, so it must not run on every change on the page.
+	let watched = []
+	// Set at the end, once the page watcher has the task.
+	let requestSync = null
 	function scheduleSync() {
-		if (scheduled) {
+		if (requestSync) {
+			requestSync()
+		}
+	}
+	const resizeObserver = typeof ResizeObserver === 'undefined'
+		? null
+		: new ResizeObserver(scheduleSync)
+
+	function measuredElements() {
+		const elements = [document.getElementById('app-content-vue')]
+		document.querySelectorAll(LIST).forEach(function(list) {
+			elements.push(list, list.querySelector(TBODY))
+		})
+		return elements.filter(Boolean)
+	}
+
+	function sameElements(a, b) {
+		return a.length === b.length && a.every(function(element, i) {
+			return element === b[i]
+		})
+	}
+
+	// Sizes are watched directly: the content width and the rows' height (rows added, sidebar opened, window resized).
+	function watchSizes() {
+		const elements = measuredElements()
+		if (sameElements(elements, watched)) {
 			return
 		}
-		scheduled = true
-		defer(function() {
-			scheduled = false
+		watched = elements
+		if (resizeObserver) {
+			resizeObserver.disconnect()
+			elements.forEach(function(element) {
+				resizeObserver.observe(element)
+			})
+		}
+	}
+
+	function aroundMeasured(element) {
+		return watched.some(function(measured) {
+			return element === measured || element.contains(measured)
+		})
+	}
+
+	const MEASURED = LIST + ', ' + TBODY + ', #app-content-vue'
+
+	// Nodes added or removed only matter when they add, remove or replace a measured element; rows do not.
+	function listsChanged(element, record) {
+		if (element.closest(TBODY)) {
+			return false
+		}
+		const replaced = watched.some(function(measured) {
+			return !measured.isConnected
+		})
+		if (replaced) {
+			return true
+		}
+		return Array.prototype.some.call(record.addedNodes, function(node) {
+			return node.nodeType === 1 && (node.matches(MEASURED) || !!node.querySelector(MEASURED))
+		})
+	}
+
+	requestSync = window.nexenoObserver.watch({
+		run: function() {
+			watchSizes()
 			sync()
-		})
-	}
+		},
+		childList: listsChanged,
+		attributes: {
+			class: aroundMeasured,
+			'data-nexeno-light': true,
+			'data-nexeno-dark': true,
+		},
+	})
 
-	function start() {
-		scheduleSync()
-
-		if (typeof MutationObserver === 'undefined') {
-			return
-		}
-		new MutationObserver(scheduleSync).observe(document.body, {
-			childList: true,
-			subtree: true,
-			attributes: true,
-			attributeFilter: ['class', 'data-nexeno-light', 'data-nexeno-dark'],
-		})
-
+	if (!resizeObserver) {
 		window.addEventListener('resize', scheduleSync, { passive: true })
-	}
-
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', start)
-	} else {
-		start()
 	}
 })()

@@ -32,6 +32,14 @@
 
 	const favPreview = {}
 
+	// Set at the end, once the page watcher has the task; previews and icons that finish loading ask for a run.
+	let requestMark = null
+	function scheduleMark() {
+		if (requestMark) {
+			requestMark()
+		}
+	}
+
 	const iconSvgCache = {}
 	const ACTIVITY_ICON_CLASS = 'nexeno-activity-icon'
 
@@ -336,57 +344,21 @@
 		markActionInputs()
 	}
 
-	let scheduled = false
-	const defer = window.requestAnimationFrame
-		? function(cb) { window.requestAnimationFrame(cb) }
-		: function(cb) { window.setTimeout(cb, 0) }
-	function scheduleMark() {
-		if (scheduled) {
-			return
+	document.addEventListener('input', function(event) {
+		const t = event.target
+		if (t && t.matches && t.matches(ACTION_INPUT_SELECTOR)) {
+			syncActionInputValue(t)
 		}
-		scheduled = true
-		defer(function() {
-			scheduled = false
-			markEntries()
-		})
-	}
+	})
 
-	function start() {
-		markEntries()
-
-		document.addEventListener('input', function(event) {
-			const t = event.target
-			if (t && t.matches && t.matches(ACTION_INPUT_SELECTOR)) {
-				syncActionInputValue(t)
-			}
-		})
-
-		if (typeof MutationObserver === 'undefined') {
-			return
-		}
-		const observer = new MutationObserver(function(records) {
-			// Text changes matter only for the file names in widget lists (markFileListEntries); typing in
-			// Talk or Text elsewhere on the page must not re-run every check on each key press.
-			for (let i = 0; i < records.length; i++) {
-				const parent = records[i].type === 'characterData' ? records[i].target.parentElement : null
-				if (records[i].type !== 'characterData' || (parent && parent.closest('.item-list__entry'))) {
-					scheduleMark()
-					return
-				}
-			}
-		})
-		observer.observe(document.body, {
-			childList: true,
-			subtree: true,
-			characterData: true,
-			attributes: true,
-			attributeFilter: ['src', 'style'],
-		})
-	}
-
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', start)
-	} else {
-		start()
-	}
+	// Image addresses and inline styles matter only on the elements markEntries() reads them from. Watching
+	// them page-wide re-ran every check each time a menu or tooltip moved (they move by inline style).
+	const READ_AREAS = '.item-list__entry, a.recommendation, .activity-icon, .activity-entry__preview-image'
+	requestMark = window.nexenoObserver.watch({
+		run: markEntries,
+		attributes: { src: READ_AREAS, style: READ_AREAS },
+		// Text changes matter only for the file names in widget lists (markFileListEntries); typing in
+		// Talk or Text elsewhere on the page must not re-run every check on each key press.
+		text: '.item-list__entry',
+	})
 })()

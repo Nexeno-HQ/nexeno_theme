@@ -57,5 +57,5 @@ We aim to reply within 5 working days.
 
 ## About this statement
 
-This statement applies to Nexeno Theme 1.2.x on Nextcloud 32 to 35. It was written on 27 November 2026 and will be
+This statement applies to Nexeno Theme 1.3.x on Nextcloud 32 to 35. It was updated on 10 December 2026 and will be
 updated after the audit described above.

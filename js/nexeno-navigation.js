@@ -40,10 +40,6 @@
 	const find = (list, root) => (root || document).querySelector(query(list))
 	const findAll = (list, root) => (root || document).querySelectorAll(query(list))
 
-	const defer = window.requestAnimationFrame
-		? (cb) => window.requestAnimationFrame(cb)
-		: (cb) => window.setTimeout(cb, 0)
-
 	function wrap(el, className) {
 		if (!el || !el.parentNode || el.closest('.' + className)) {
 			return
@@ -215,19 +211,6 @@
 		})
 	}
 
-	let scheduled = false
-
-	function schedule() {
-		if (scheduled) {
-			return
-		}
-		scheduled = true
-		defer(() => {
-			scheduled = false
-			runTasks()
-		})
-	}
-
 	let suppressFocusUntil = 0
 
 	function onToggleClick(e) {
@@ -250,25 +233,13 @@
 		}
 	}
 
-	function start() {
-		runTasks()
-		document.addEventListener('click', onToggleClick, true)
-		document.addEventListener('focusin', onFocusIn, true)
-		window.addEventListener('popstate', schedule)
-		if (typeof MutationObserver === 'undefined') {
-			return
-		}
-		new MutationObserver(schedule).observe(document.body, {
-			childList: true,
-			subtree: true,
-			attributes: true,
-			attributeFilter: ['class', 'style'],
-		})
-	}
-
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', start)
-	} else {
-		start()
-	}
+	document.addEventListener('click', onToggleClick, true)
+	document.addEventListener('focusin', onFocusIn, true)
+	// Class changes stay: Vue rewrites an element's whole class list when it re-renders, which drops
+	// the classes added here until the next run. No task reads inline styles.
+	const schedule = window.nexenoObserver.watch({
+		run: runTasks,
+		attributes: { class: true, 'data-active-section-id': true },
+	})
+	window.addEventListener('popstate', schedule)
 })()

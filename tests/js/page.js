@@ -42,7 +42,8 @@ function openPage({ html, scripts, themeOn = true, translations = {}, url = 'htt
 		setup(w)
 	}
 	// Loaded first on every page, as the server does (BeforeTemplateRenderedListener::THEME_SCRIPTS).
-	for (const name of ['nexeno-filetypes.js', ...scripts.filter((s) => s !== 'nexeno-filetypes.js')]) {
+	const first = ['nexeno-filetypes.js', 'nexeno-observer.js']
+	for (const name of [...first, ...scripts.filter((s) => !first.includes(s))]) {
 		w.eval(fs.readFileSync(path.join(JS_DIR, name), 'utf8'))
 	}
 	return { w, doc: w.document, toasts, requests }

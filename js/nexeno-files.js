@@ -118,39 +118,15 @@
 		}
 	}
 
-	let scheduled = false
-	const defer = window.requestAnimationFrame
-		? function(cb) { window.requestAnimationFrame(cb) }
-		: function(cb) { window.setTimeout(cb, 0) }
-	function scheduleMark() {
-		if (scheduled) {
-			return
-		}
-		scheduled = true
-		defer(function() {
-			scheduled = false
-			markRows()
-		})
-	}
+	// Attribute changes matter only where this script reads them: in the file list and the recommendations.
+	const MARKED_AREAS = FILES_LIST + ', li.recommendation-item'
 
-	function start() {
-		markRows()
-
-		if (typeof MutationObserver === 'undefined') {
-			return
-		}
-		const observer = new MutationObserver(scheduleMark)
-		observer.observe(document.body, {
-			childList: true,
-			subtree: true,
-			attributes: true,
-			attributeFilter: ['data-cy-files-list-row-name', 'class', 'title'],
-		})
-	}
-
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', start)
-	} else {
-		start()
-	}
+	window.nexenoObserver.watch({
+		run: markRows,
+		attributes: {
+			'data-cy-files-list-row-name': MARKED_AREAS,
+			class: MARKED_AREAS,
+			title: MARKED_AREAS,
+		},
+	})
 })()

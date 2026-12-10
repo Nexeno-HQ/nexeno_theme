@@ -59,36 +59,5 @@
 		}
 	}
 
-	let scheduled = false
-	const defer = window.requestAnimationFrame
-		? function(cb) { window.requestAnimationFrame(cb) }
-		: function(cb) { window.setTimeout(cb, 0) }
-	function scheduleWrap() {
-		if (scheduled) {
-			return
-		}
-		scheduled = true
-		defer(function() {
-			scheduled = false
-			wrapAlbumCovers()
-		})
-	}
-
-	function start() {
-		wrapAlbumCovers()
-
-		if (typeof MutationObserver === 'undefined') {
-			return
-		}
-		new MutationObserver(scheduleWrap).observe(document.body, {
-			childList: true,
-			subtree: true,
-		})
-	}
-
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', start)
-	} else {
-		start()
-	}
+	window.nexenoObserver.watch({ run: wrapAlbumCovers })
 })()

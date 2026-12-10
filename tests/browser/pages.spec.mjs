@@ -7,36 +7,7 @@
  */
 import { expect, test } from '@playwright/test'
 import { STATE_FILE } from './global-setup.mjs'
-
-// Pages of the apps enabled on the test instance; a page whose app is missing is skipped.
-const PAGES = [
-	['dashboard', '/apps/dashboard/'],
-	['files', '/apps/files/'],
-	['files-recent', '/apps/files/recent'],
-	['photos', '/apps/photos/'],
-	['activity', '/apps/activity/'],
-	['deck', '/apps/deck/'],
-	['talk', '/apps/spreed/'],
-	['calendar', '/apps/calendar/dayGridMonth/2026-01-01'],
-	['contacts', '/apps/contacts/'],
-	['tasks', '/apps/tasks/'],
-	['cospend', '/apps/cospend/'],
-	['theme-page', '/apps/nexeno_theme/'],
-	['profile', '/u/nexeno-vrt'],
-	['settings-personal-info', '/settings/user'],
-	['settings-appearance', '/settings/user/theming'],
-	['settings-security', '/settings/user/security'],
-	['settings-notifications', '/settings/user/notifications'],
-	['settings-sharing', '/settings/user/sharing'],
-	['admin-overview', '/settings/admin/overview'],
-	['admin-basic', '/settings/admin'],
-	['admin-sharing', '/settings/admin/sharing'],
-	['admin-security', '/settings/admin/security'],
-	['admin-theming', '/settings/admin/theming'],
-	['admin-server-info', '/settings/admin/serverinfo'],
-	['apps-installed', '/settings/apps/installed'],
-	['users', '/settings/users'],
-]
+import { PAGES } from './targets.mjs'
 
 const SCREENS = [
 	['desktop', { width: 1440, height: 900 }],

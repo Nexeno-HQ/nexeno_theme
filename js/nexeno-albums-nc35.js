@@ -43,17 +43,5 @@
 		})
 	}
 
-	let pending = false
-	new MutationObserver(function() {
-		if (pending) {
-			return
-		}
-		pending = true
-		requestAnimationFrame(function() {
-			pending = false
-			labelFileTiles()
-		})
-	}).observe(document.body, { childList: true, subtree: true })
-
-	labelFileTiles()
+	window.nexenoObserver.watch({ run: labelFileTiles })
 })()

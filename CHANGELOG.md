@@ -6,6 +6,34 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.3.0 - 2026-12-09
+
+### Changed
+- The header is 52px tall with Nexeno Light and Dark on every supported Nextcloud version (Nextcloud's own header
+  is 44px). Pages, side panels and menus below it move down with it.
+
+### Performance
+- Faster navigation. Each page now loads only the theme styles for its own app, about 40% less CSS than before.
+  The browser spends about half as long recalculating styles when a page changes, measured on Nextcloud 35 in
+  Chrome, so moving around Files, Talk, Mail and Settings feels quicker.
+- The theme's page scripts share one watcher instead of one each, and ignore their own changes, so they no
+  longer wake each other up on every change to the page.
+
+Time the browser spends styling each page while it loads (lower is better). Measured on Nextcloud 35.0.3 in Chrome
+with the CPU slowed 4×, median of 5 runs.
+
+| Module | Nexeno theme 1.2.1 | Nexeno theme 1.3.0 |
+|---|---:|---:|
+| Dashboard | 195 ms | 170 ms |
+| Files | 2,204 ms | 1,201 ms |
+| Talk | 519 ms | 313 ms |
+| Calendar | 573 ms | 177 ms |
+| Deck | 369 ms | 236 ms |
+| Contacts | 171 ms | 156 ms |
+| Personal settings | 511 ms | 309 ms |
+| Admin › Sharing | 176 ms | 172 ms |
+| **All 8 pages** | **4,718 ms** | **2,734 ms** |
+
 ## 1.2.1 - 2026-11-30
 
 ### Fixed

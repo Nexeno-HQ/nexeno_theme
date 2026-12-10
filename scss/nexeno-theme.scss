@@ -46,8 +46,12 @@
 }
 
 :root[data-nexeno] {
+	--header-height: 52px;
 	font-family: var(--font-face);
 	letter-spacing: $tracking-05;
+	body {
+		--header-height: 52px;
+	}
 	main {
 		&.app-content {
 			border: 0 !important;

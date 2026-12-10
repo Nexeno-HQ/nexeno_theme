@@ -24,37 +24,5 @@
 		}
 	}
 
-	let scheduled = false
-	const defer = window.requestAnimationFrame
-		? function(cb) { window.requestAnimationFrame(cb) }
-		: function(cb) { window.setTimeout(cb, 0) }
-
-	function scheduleSync() {
-		if (scheduled) {
-			return
-		}
-		scheduled = true
-		defer(function() {
-			scheduled = false
-			wrapTables()
-		})
-	}
-
-	function start() {
-		scheduleSync()
-
-		if (typeof MutationObserver === 'undefined') {
-			return
-		}
-		new MutationObserver(scheduleSync).observe(document.body, {
-			childList: true,
-			subtree: true,
-		})
-	}
-
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', start)
-	} else {
-		start()
-	}
+	window.nexenoObserver.watch({ run: wrapTables })
 })()

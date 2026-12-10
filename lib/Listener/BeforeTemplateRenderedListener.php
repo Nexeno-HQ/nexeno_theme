@@ -30,20 +30,29 @@ use OCP\Util;
 class BeforeTemplateRenderedListener implements IEventListener {
 	private const STYLESHEET = 'nexeno-theme';
 
-	/** Page scripts loaded only while the theme is on, each with its version-specific files (VersionedFiles). */
+	/** Built by scripts/lower-has.mjs; loaded in <head>, not as a page script (see handle()). */
+	private const HAS_SCRIPT = 'nexeno-has';
+
+	/**
+	 * Page scripts loaded only while the theme is on, each with its version-specific files (VersionedFiles),
+	 * in load order. The value lists the apps a script is for; null means every app. A script only marks
+	 * elements of its own app, so elsewhere it would only cost time.
+	 */
 	private const THEME_SCRIPTS = [
 		// First: nexeno-files, nexeno-modal and nexeno-favorites use its file-type rule.
-		'nexeno-filetypes',
-		'nexeno-favorites',
-		'nexeno-files',
-		'nexeno-files-layout',
-		'nexeno-modal',
-		'nexeno-navigation',
-		'nexeno-serverinfo',
-		'nexeno-workflow',
-		'nexeno-albums',
-		'nexeno-app-bundles',
-		'nexeno-usernotification',
+		'nexeno-filetypes' => null,
+		// Before every script below: they all register with its page watcher.
+		'nexeno-observer' => null,
+		'nexeno-favorites' => null,
+		'nexeno-files' => ['files'],
+		'nexeno-files-layout' => ['files'],
+		'nexeno-modal' => null,
+		'nexeno-navigation' => null,
+		'nexeno-serverinfo' => ['settings'],
+		'nexeno-workflow' => ['settings'],
+		'nexeno-albums' => ['photos'],
+		'nexeno-app-bundles' => ['settings'],
+		'nexeno-usernotification' => ['settings'],
 	];
 
 	public function __construct(
@@ -94,6 +103,12 @@ class BeforeTemplateRenderedListener implements IEventListener {
 			if ($appScript !== '') {
 				Util::addHeader('script', ['nonce' => $nonce], $appScript);
 			}
+			// Runs while <head> is parsed, before anything is painted: the per-app stylesheets need its
+			// data-nexeno-has-* attributes from the first paint on (scripts/lower-has.mjs). Its address carries the
+			// file's change time, like the stylesheets, so a browser never pairs a new stylesheet with an old table.
+			if (is_file(dirname(__DIR__, 2) . '/js/' . self::HAS_SCRIPT . '.js')) {
+				Util::addHeader('script', ['nonce' => $nonce, 'src' => $this->assetUrl('js', self::HAS_SCRIPT)], '');
+			}
 			if ((int)Util::getVersion()[0] < 34 && str_starts_with($this->request->getPathInfo() ?: '', '/settings/')) {
 				Util::addHeader('script', ['nonce' => $nonce],
 					// Wrapped for the same reason: "o" must not become a page-level variable.
@@ -111,9 +126,9 @@ class BeforeTemplateRenderedListener implements IEventListener {
 			Util::addScript(ThemeConfig::APP_ID, $name);
 		}
 
-		$styles = VersionedFiles::withBase(self::STYLESHEET, 'css');
+		$styles = self::stylesFor($event->getResponse()->getApp());
 		$scripts = [];
-		foreach (self::THEME_SCRIPTS as $name) {
+		foreach (self::scriptsFor($event->getResponse()->getApp()) as $name) {
 			$scripts = [...$scripts, ...VersionedFiles::withBase($name, 'js')];
 		}
 
@@ -122,7 +137,8 @@ class BeforeTemplateRenderedListener implements IEventListener {
 			// nexeno-state.js gets their addresses and adds them itself if the user turns the theme on.
 			$this->initialState->provideInitialState(ThemeConfig::INITIAL_STATE_ASSETS, [
 				'styles' => array_map(fn (string $name): string => $this->assetUrl('css', $name), $styles),
-				'scripts' => array_map(fn (string $name): string => $this->assetUrl('js', $name), $scripts),
+				// The :has() stand-in first: the stylesheets need its attributes.
+				'scripts' => array_map(fn (string $name): string => $this->assetUrl('js', $name), [self::HAS_SCRIPT, ...$scripts]),
 			]);
 			return;
 		}
@@ -133,6 +149,50 @@ class BeforeTemplateRenderedListener implements IEventListener {
 		foreach ($scripts as $name) {
 			Util::addScript(ThemeConfig::APP_ID, $name);
 		}
+	}
+
+	/**
+	 * The THEME_SCRIPTS a page of this app loads, in load order.
+	 *
+	 * @return list<string>
+	 */
+	public static function scriptsFor(string $appId): array {
+		$names = [];
+		foreach (self::THEME_SCRIPTS as $name => $apps) {
+			if ($apps === null || in_array($appId, $apps, true)) {
+				$names[] = $name;
+			}
+		}
+		return $names;
+	}
+
+	/**
+	 * The stylesheets (paths in css/ without ".css") a page of this app loads: the base sheet and its
+	 * version-specific sheets (VersionedFiles), each as the app's own cut of it from css/apps/
+	 * (scripts/split-app-css.mjs), or "other" for an app without rules of its own. The full sheet is used
+	 * when its cut is missing or older, as while `npm run watch` rebuilds only the full sheets.
+	 *
+	 * @param string|null $cssDir Folder to look in; defaults to the app's css/ folder (tests pass one).
+	 * @return list<string>
+	 */
+	public static function stylesFor(string $appId, ?int $major = null, ?string $cssDir = null): array {
+		$cssDir ??= dirname(__DIR__, 2) . '/css';
+		$styles = [];
+		foreach (VersionedFiles::withBase(self::STYLESHEET, 'css', $major, $cssDir) as $name) {
+			$full = $cssDir . '/' . $name . '.css';
+			$cut = null;
+			foreach ([$appId, 'other'] as $sheet) {
+				// The app id only becomes a file name when it is a plain app id.
+				if (preg_match('/^[a-z0-9_]+$/', $sheet) === 1 && is_file($cssDir . '/apps/' . $name . '--' . $sheet . '.css')) {
+					$cut = 'apps/' . $name . '--' . $sheet;
+					break;
+				}
+			}
+			$styles[] = $cut !== null && filemtime($cssDir . '/' . $cut . '.css') >= (is_file($full) ? filemtime($full) : 0)
+				? $cut
+				: $name;
+		}
+		return $styles;
 	}
 
 	/** Address of css/<name>.css or js/<name>.js, with its change time so browsers fetch a new build. */

@@ -1,6 +1,6 @@
 {
   "name": "nexeno_theme",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "engines": {
@@ -15,7 +15,11 @@
     "build:version-css": "node scripts/build-version-css.js",
     "build:js": "webpack --config webpack.config.js",
     "build:lower-has": "node scripts/lower-app-has.mjs",
-    "build": "npm run build:images && npm run build:page-css && npm run build:theme-css && npm run build:login-css && npm run build:settings-css && npm run build:version-css && npm run build:lower-has && npm run build:js",
+    "build:split-css": "node scripts/split-app-css.mjs && node scripts/lower-has.mjs",
+    "build:check-size": "node scripts/check-css-size.mjs",
+    "build": "npm run build:images && npm run build:page-css && npm run build:theme-css && npm run build:login-css && npm run build:settings-css && npm run build:version-css && npm run build:lower-has && npm run build:split-css && npm run build:js && npm run build:check-size",
+    "report:css-size": "node scripts/css-size-report.mjs",
+    "test:save-reference": "node scripts/save-css-reference.mjs",
     "watch:css": "sass --no-source-map --style=expanded --watch scss/page/nexeno-page.scss:css/nexeno-page.css scss/nexeno-theme.scss:css/nexeno-theme.css scss/nexeno-login.scss:css/nexeno-login.css scss/nexeno-settings.scss:css/nexeno-settings.css",
     "watch:version-css": "node scripts/build-version-css.js --watch",
     "watch:js": "webpack --config webpack.config.js --watch",
@@ -42,6 +46,7 @@
     "css-loader": "^7.1.2",
     "eslint": "^10.12.0",
     "jsdom": "30.1.1",
+    "postcss": "^8.5.34",
     "sass": "^1.102.0",
     "style-loader": "^4.0.0",
     "stylelint": "^16.13.2",

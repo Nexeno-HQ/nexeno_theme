@@ -12,6 +12,8 @@
 /tests/browser/.results/
 /tests/browser/.report/
 /tests/browser/.auth/
+/tests/browser/.reference-css/
+/tests/browser/.speed/
 
 node_modules/
 /vendor/

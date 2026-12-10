@@ -90,4 +90,54 @@ final class BeforeTemplateRenderedListenerTest extends TestCase {
 		self::assertStringContainsString('matchMedia(`(prefers-color-scheme: dark)`).matches?`Dark`:`Light`', $script);
 		self::assertStringContainsString('var t=[`default`];', $script);
 	}
+
+	public function testEveryPageLoadsTheSharedScriptsFirst(): void {
+		$scripts = BeforeTemplateRenderedListener::scriptsFor('dashboard');
+
+		self::assertSame(['nexeno-filetypes', 'nexeno-observer'], array_slice($scripts, 0, 2));
+		self::assertContains('nexeno-modal', $scripts);
+		self::assertNotContains('nexeno-files', $scripts);
+		self::assertNotContains('nexeno-albums', $scripts);
+	}
+
+	public function testAppScriptsLoadOnlyInTheirApp(): void {
+		self::assertContains('nexeno-files-layout', BeforeTemplateRenderedListener::scriptsFor('files'));
+		self::assertContains('nexeno-albums', BeforeTemplateRenderedListener::scriptsFor('photos'));
+		self::assertContains('nexeno-serverinfo', BeforeTemplateRenderedListener::scriptsFor('settings'));
+		self::assertNotContains('nexeno-serverinfo', BeforeTemplateRenderedListener::scriptsFor('spreed'));
+	}
+
+	public function testStylesUseTheAppsOwnCut(): void {
+		$dir = $this->cssDir(['nexeno-theme', 'nexeno-theme-nc35', 'apps/nexeno-theme--deck', 'apps/nexeno-theme--other', 'apps/nexeno-theme-nc35--other']);
+
+		self::assertSame(['apps/nexeno-theme--deck', 'apps/nexeno-theme-nc35--other'], BeforeTemplateRenderedListener::stylesFor('deck', 35, $dir));
+		self::assertSame(['apps/nexeno-theme--other', 'apps/nexeno-theme-nc35--other'], BeforeTemplateRenderedListener::stylesFor('files', 35, $dir));
+	}
+
+	public function testStylesFallBackToTheFullSheetWhenTheCutIsMissingOrOlder(): void {
+		$dir = $this->cssDir(['nexeno-theme', 'nexeno-theme-nc35', 'apps/nexeno-theme--other']);
+		// The full sheet rebuilt after the cut, as `npm run watch` does.
+		touch($dir . '/nexeno-theme.css', time() + 10);
+
+		self::assertSame(['nexeno-theme', 'nexeno-theme-nc35'], BeforeTemplateRenderedListener::stylesFor('files', 35, $dir));
+	}
+
+	public function testStylesNeverUseAnAppIdAsPathUnchecked(): void {
+		$dir = $this->cssDir(['nexeno-theme', 'apps/nexeno-theme--other']);
+
+		self::assertSame(['apps/nexeno-theme--other'], BeforeTemplateRenderedListener::stylesFor('../x', 35, $dir));
+	}
+
+	/**
+	 * @param list<string> $names Files to create, as paths in css/ without ".css".
+	 */
+	private function cssDir(array $names): string {
+		$dir = sys_get_temp_dir() . '/nexeno-css-' . bin2hex(random_bytes(4));
+		mkdir($dir . '/apps', 0777, true);
+		foreach ($names as $name) {
+			file_put_contents($dir . '/' . $name . '.css', '');
+			touch($dir . '/' . $name . '.css', time() - 60);
+		}
+		return $dir;
+	}
 }

@@ -6,8 +6,9 @@ import { recommended } from '@nextcloud/eslint-config'
 
 export default [
 	{
-		// js/page/ is the webpack bundle; the other files in js/ are hand-written and are checked.
-		ignores: ['js/page/**', 'css/**', 'l10n/**', 'vendor/**', 'build/**', 'node_modules/**'],
+		// js/page/ is the webpack bundle and js/nexeno-has.js is built from scripts/nexeno-has.template.js
+		// (checked there); the other files in js/ are hand-written and are checked.
+		ignores: ['js/page/**', 'js/nexeno-has.js', 'css/**', 'l10n/**', 'vendor/**', 'build/**', 'node_modules/**'],
 	},
 	...recommended,
 	{
